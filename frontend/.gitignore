@@ -21,3 +21,97 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# ============================
+# Node / React Frontend
+# ============================
+node_modules/
+dist/
+build/
+.vite/
+.next/
+out/
+
+# Package logs / lock files (optional to ignore)
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+# If you want reproducible builds, DO NOT ignore lock files
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
+
+# ============================
+# Python Backend / ML
+# ============================
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pkl
+*.pt
+*.pth
+*.h5
+*.onnx
+*.tflite
+*.joblib
+
+# Virtual environments
+venv/
+.env/
+.env
+.venv/
+ENV/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# ============================
+# Audio / Dataset Files
+# ============================
+# Raw WAV / MP3 training audio
+*.wav
+*.mp3
+*.flac
+*.ogg
+
+# If dataset is in a folder:
+dataset/
+data/
+audio/
+samples/
+training-data/
+
+# ============================
+# Model Outputs & Logs
+# ============================
+/models/
+/checkpoints/
+/runs/       # MLflow, wandb, tensorboard logs
+/logs/
+*.log
+
+# ============================
+# OS / Editor Junk Files
+# ============================
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# ============================
+# IDE / Editor Settings
+# ============================
+.vscode/
+.idea/
+*.iml
+
+# ============================
+# Environment Variables / Keys
+# ============================
+.env*
+*.secret
+*.key
+*.pem

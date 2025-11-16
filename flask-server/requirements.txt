@@ -1,4 +1,9 @@
 Flask
+flask-cors
 scikit-learn
 joblib
 numpy
+librosa
+soundfile
+gTTS
+scipy
