@@ -4,7 +4,8 @@ import librosa
 import numpy as np
 import os
 import random
-from gtts import gTTS
+from gtts import gTTS, gTTSError
+import requests
 from flask_cors import CORS
 
 app = Flask(__name__)
@@ -80,11 +81,23 @@ def predict_emotion():
     shloka_audio_path = f"static/{emotion}_shloka.mp3"
     meaning_audio_path = f"static/{emotion}_meaning.mp3"
 
-    tts_shloka = gTTS(text=shloka_data['shloka'], lang='hi')
-    tts_meaning = gTTS(text=shloka_data['meaning'], lang='hi')
+    # Attempt to generate audio using gTTS. If network/SSL fails, catch the
+    # error and continue — return text to the client so the API remains usable.
+    shloka_audio_generated = False
+    meaning_audio_generated = False
+    try:
+        tts_shloka = gTTS(text=shloka_data['shloka'], lang='hi')
+        tts_meaning = gTTS(text=shloka_data['meaning'], lang='hi')
 
-    tts_shloka.save(shloka_audio_path)
-    tts_meaning.save(meaning_audio_path)
+        tts_shloka.save(shloka_audio_path)
+        tts_meaning.save(meaning_audio_path)
+
+        shloka_audio_generated = True
+        meaning_audio_generated = True
+    except (gTTSError, requests.exceptions.RequestException) as e:
+        # Log the error to console for debugging; don't raise so the API keeps working
+        app.logger.warning('gTTS failed: %s', e)
+        # Leave the generated flags as False — we'll return None for audio URLs
 
     # Clean up uploaded temp file
     os.remove(file_path)
@@ -93,8 +106,9 @@ def predict_emotion():
         'emotion': emotion,
         'shloka': shloka_data['shloka'],
         'meaning': shloka_data['meaning'],
-        'shloka_audio': f"/static/{emotion}_shloka.mp3",
-        'meaning_audio': f"/static/{emotion}_meaning.mp3"
+        'shloka_audio': f"/static/{emotion}_shloka.mp3" if shloka_audio_generated else None,
+        'meaning_audio': f"/static/{emotion}_meaning.mp3" if meaning_audio_generated else None,
+        'tts_error': None if (shloka_audio_generated and meaning_audio_generated) else 'gTTS failed to generate audio — check network/SSL or use offline TTS fallback'
     })
 
 @app.route('/')
