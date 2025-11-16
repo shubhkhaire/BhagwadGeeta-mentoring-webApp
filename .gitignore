@@ -91,3 +91,10 @@ Thumbs.db
 *.secret
 *.key
 *.pem
+
+# Dataset & audio
+*.wav
+*.mp3
+dataset/
+audio/
+
