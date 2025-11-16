@@ -98,3 +98,16 @@ Thumbs.db
 dataset/
 audio/
 
+
+# Ignore dataset/audio
+*.wav
+*.mp3
+*.silb
+dataset/
+audio/
+# Ignore models
+*.pt
+*.onnx
+*.h5
+*.pkl
+
