@@ -1,14 +1,21 @@
 import React, { useRef, useState } from "react";
 import axios from "axios";
-import styled, { ThemeProvider, createGlobalStyle } from "styled-components";
+import styled, {
+  ThemeProvider,
+  createGlobalStyle,
+  keyframes,
+} from "styled-components";
 import { motion, AnimatePresence } from "framer-motion";
 
 // ---------------- Global Styles ----------------
 const GlobalStyle = createGlobalStyle`
   :root{
     --radius: 14px;
-    --shadow: 0 8px 24px rgba(16,24,40,0.08);
-    --glass: rgba(255,255,255,0.6);
+    --shadow: 0 10px 30px rgba(16,24,40,0.10);
+    --glass: rgba(255,255,255,0.65);
+    --accent-1: #ff7a18;
+    --accent-2: #af002d;
+    --accent-3: #319197;
   }
   *{box-sizing:border-box}
   html,body,#root{height:100%}
@@ -17,8 +24,16 @@ const GlobalStyle = createGlobalStyle`
     font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Devanagari', 'Noto Sans', sans-serif;
     -webkit-font-smoothing:antialiased;
     -moz-osx-font-smoothing:grayscale;
-    background:linear-gradient(180deg,#f6f8fb,#ffffff);
+    background: linear-gradient(120deg,#f8fafc,#ffffff,#fff7f0);
+    background-size: 400% 400%;
+    animation: gradientShift 12s ease infinite;
     color:#0f172a;
+  }
+
+  @keyframes gradientShift {
+    0% {background-position: 0% 50%}
+    50% {background-position: 100% 50%}
+    100% {background-position: 0% 50%}
   }
   /* Devanagari font loaded in index.html; use it for hindi text */
   .devanagari{font-family: 'Noto Sans Devanagari', 'Noto Sans', sans-serif}
@@ -29,11 +44,6 @@ const lightTheme = {
   cardBg: "rgba(255,255,255,0.85)",
   text: "#0f172a",
   muted: "#475569",
-};
-const darkTheme = {
-  cardBg: "rgba(10,20,30,0.6)",
-  text: "#e6eef8",
-  muted: "#94a3b8",
 };
 
 // ---------------- Styled Components ----------------
@@ -50,9 +60,13 @@ const Card = styled(motion.div)`
   max-width: 820px;
   border-radius: var(--radius);
   padding: 28px;
-  background: ${(p) => p.theme.cardBg};
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(8px) saturate(120%);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.9),
+    rgba(255, 255, 255, 0.75)
+  );
+  box-shadow: var(--shadow), 0 2px 0 rgba(255, 255, 255, 0.4) inset;
+  backdrop-filter: blur(10px) saturate(130%);
   transition: transform 0.18s ease, box-shadow 0.18s ease;
   display: grid;
   grid-template-columns: 1fr 360px;
@@ -83,7 +97,15 @@ const Title = styled.h1`
   margin: 0;
   font-size: 20px;
   letter-spacing: -0.2px;
-  color: ${(p) => p.theme.text};
+  background: linear-gradient(
+    90deg,
+    var(--accent-1),
+    var(--accent-2),
+    var(--accent-3)
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 700;
 `;
 
 const MicButton = styled.button`
@@ -95,8 +117,8 @@ const MicButton = styled.button`
   display: inline-grid;
   place-items: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.12);
+  background: linear-gradient(135deg, #ff7a18, #ffb86b);
+  box-shadow: 0 8px 30px rgba(255, 122, 24, 0.18), 0 2px 6px rgba(0, 0, 0, 0.08);
   width: 74px;
   height: 74px;
   font-size: 22px;
@@ -113,12 +135,10 @@ const EmotionBubble = styled(motion.div)`
   align-items: center;
   gap: 12px;
   width: 100%;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.6),
-    rgba(255, 255, 255, 0.4)
-  );
-  box-shadow: 0 6px 18px rgba(3, 7, 18, 0.06);
+  background: ${(p) => `linear-gradient(90deg, ${p.color}33, ${p.color}11)`};
+  box-shadow: 0 10px 30px ${(p) => `${p.color}33`},
+    0 2px 6px rgba(2, 6, 23, 0.06);
+  border-left: 6px solid ${(p) => p.color};
 `;
 
 const TextBlock = styled.div`
@@ -150,18 +170,22 @@ const Controls = styled.div`
   width: 100%;
 `;
 
+const PlayButton = styled.button`
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 0;
+  background: linear-gradient(90deg, #5eead4, #06b6d4);
+  color: #05373a;
+  cursor: pointer;
+  font-weight: 600;
+  box-shadow: 0 10px 24px rgba(6, 182, 212, 0.14);
+`;
+
 const Small = styled.small`
   color: ${(p) => p.theme.muted};
 `;
 
-const DarkToggle = styled.button`
-  border: 0;
-  background: transparent;
-  color: inherit;
-  padding: 8px;
-  border-radius: 8px;
-  cursor: pointer;
-`;
+// Dark mode removed - using single light theme
 
 // ---------------- Emotion Color map ----------------
 const EMO = {
@@ -181,7 +205,7 @@ export default function App() {
   const [meaningText, setMeaningText] = useState("Waiting for input...");
   const [shlokaAudio, setShlokaAudio] = useState(null);
   const [meaningAudio, setMeaningAudio] = useState(null);
-  const [dark, setDark] = useState(false);
+  // dark mode removed; always use light theme
 
   const shlokaRef = useRef();
   const meaningRef = useRef();
@@ -256,10 +280,20 @@ export default function App() {
 
   const emotionData = EMO[emotionKey] || EMO.U;
 
+  const emotionClassMap = {
+    H: "joy",
+    S: "calm",
+    A: "anger",
+    F: "calm",
+    U: "neutral",
+  };
+  const emotionClass = emotionClassMap[emotionKey] || "neutral";
+
   return (
-    <ThemeProvider theme={dark ? darkTheme : lightTheme}>
+    <ThemeProvider theme={lightTheme}>
       <GlobalStyle />
       <Shell
+        className="emotion-shell"
         style={{
           background: `linear-gradient(180deg, ${lightenGradient(
             emotionData.color,
@@ -267,23 +301,37 @@ export default function App() {
           )}, ${darkenGradient(emotionData.color, 0.02)})`,
         }}
       >
+        <img
+          className="mandala-watermark"
+          src="/mandala.svg"
+          alt=""
+          aria-hidden="true"
+        />
         <Card
+          className="emotion-card"
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
         >
-          <Left>
-            <Title>Emotion → Shloka</Title>
+          <Left className="emotion-left">
+            <Title className="emotion-title">Emotion → Shloka</Title>
 
             <AnimatePresence mode="wait">
               <EmotionBubble
                 key={emotionKey}
+                color={emotionData.color}
+                className={`emotion-bubble ${emotionClass}`}
                 initial={{ opacity: 0, x: -8 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: 8 }}
                 transition={{ type: "spring", stiffness: 220, damping: 20 }}
               >
-                <div style={{ fontSize: 36 }}>{emotionData.emoji}</div>
+                <div
+                  className={`emotion-emoji ${emotionClass} pulse`}
+                  style={{ fontSize: 36 }}
+                >
+                  {emotionData.emoji}
+                </div>
                 <div>
                   <div style={{ fontWeight: 700 }}>{emotionData.label}</div>
                   <Small>Detected Emotion</Small>
@@ -291,57 +339,40 @@ export default function App() {
               </EmotionBubble>
             </AnimatePresence>
 
-            <TextBlock>
-              <h4 style={{ margin: "8px 0 6px" }}>श्लोक</h4>
-              <Shloka className="devanagari">{shlokaText}</Shloka>
+            <TextBlock className="shloka-block">
+              <h4 className="shloka-title devanagari">श्लोक</h4>
+              <Shloka className="shloka-text devanagari">{shlokaText}</Shloka>
             </TextBlock>
 
-            <TextBlock>
-              <h4 style={{ margin: "8px 0 6px" }}>हिन्दी अर्थ</h4>
-              <Meaning className="devanagari">{meaningText}</Meaning>
+            <TextBlock className="textBox">
+              <h4 className="shloka-title devanagari">हिन्दी अर्थ</h4>
+              <Meaning className="meaning-text devanagari">
+                {meaningText}
+              </Meaning>
             </TextBlock>
 
-            <div style={{ display: "flex", gap: 12, marginTop: 12 }}>
+            <div className="controls">
               <MicButton
+                className="btn-circle btn-mic btn-bounce"
                 onClick={handleRecord}
                 aria-pressed={listening}
                 title="Record voice"
               >
                 {listening ? "🎙️" : "🎤"}
               </MicButton>
-              <button
-                onClick={playBoth}
-                style={{
-                  padding: "10px 14px",
-                  borderRadius: 10,
-                  border: 0,
-                  background: "#111827",
-                  color: "#fff",
-                  cursor: "pointer",
-                }}
-              >
+              <PlayButton className="btn-play btn-bounce" onClick={playBoth}>
                 🔊 Play
-              </button>
+              </PlayButton>
               <audio ref={shlokaRef} src={shlokaAudio || ""} />
               <audio ref={meaningRef} src={meaningAudio || ""} />
             </div>
           </Left>
 
-          <Right>
+          <Right className="emotion-right">
             <div style={{ width: "100%", textAlign: "right" }}>
               <Small>Theme</Small>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "flex-end",
-                  gap: 8,
-                  marginTop: 8,
-                }}
-              >
-                <DarkToggle onClick={() => setDark((d) => !d)}>
-                  {dark ? "☀️ Light" : "🌙 Dark"}
-                </DarkToggle>
+              <div style={{ marginTop: 8 }}>
+                <Small>Light</Small>
               </div>
             </div>
 

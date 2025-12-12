@@ -11,3 +11,8 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+/* Utility helpers for the colorful emotion UI */
+.devanagari { font-family: 'Noto Sans Devanagari', 'Noto Sans', sans-serif; }
+.center { display:flex; align-items:center; justify-content:center }
+.chip { padding:6px 10px; border-radius:999px; font-weight:600 }
